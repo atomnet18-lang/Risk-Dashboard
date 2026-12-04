@@ -20,8 +20,10 @@ def build(plan=None):
     plan=plan or os.path.join(HERE,"plan_data.json")
     d=json.load(open(plan,encoding="utf-8")); M=d["months"]
     rows=[]
+    EXCLUDE_SUBPLANS={"2.5"}   # ตัดแผนงานย่อย 2.5 (BCMS) ออกจาก dashboard
     for s in d["sections"]:
         for sub in s["children"]:
+            if sub.get("code") in EXCLUDE_SUBPLANS: continue
             if sub["type"]=="measure": rows.append((s["code"],sub,None))
             elif sub["type"]=="subplan":
                 if sub["children"]:
