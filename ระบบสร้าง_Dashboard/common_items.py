@@ -21,6 +21,8 @@ def build(plan=None):
     d=json.load(open(plan,encoding="utf-8")); M=d["months"]
     rows=[]
     EXCLUDE_SUBPLANS={"2.5"}   # ตัดแผนงานย่อย 2.5 (BCMS) ออกจาก dashboard
+    EXCLUDE_SECTIONS={"1."}    # ตัดแผนหลักที่ 1 ออก แล้วเลื่อนเลขแผน 2->1, 3->2
+    d["sections"]=[s for s in d["sections"] if s["code"] not in EXCLUDE_SECTIONS]
     for s in d["sections"]:
         for sub in s["children"]:
             if sub.get("code") in EXCLUDE_SUBPLANS: continue
@@ -29,6 +31,9 @@ def build(plan=None):
                 if sub["children"]:
                     for m in sub["children"]: rows.append((s["code"],m,sub))
                 else: rows.append((s["code"],sub,None))
+    # renumber: แผน 2->1, 3->2 (เลขแผน/รหัสกิจกรรมที่แสดงผล; id เดิมคงไว้)
+    _rn={"2":"1","3":"2"}
+    def _rc(c): return (_rn.get(c.split(".")[0],c.split(".")[0])+c[len(c.split(".")[0]):]) if c else c
     base_w=round(100.0/len(rows),2)
     # weights override
     import csv as _csv; wmap={}
@@ -41,9 +46,9 @@ def build(plan=None):
     for sc,node,parent in rows:
         subs=[]  # ตัดระดับกิจกรรมย่อยออก — ติดตามที่ระดับกิจกรรม (48 หัวข้อ)
         acts.append({
-            "id":node["id"],"section":sc,
-            "subplan":(parent["code"] if parent else node["code"]),
-            "code":node["code"],"name":node["name"],
+            "id":node["id"],"section":_rc(sc),
+            "subplan":_rc(parent["code"] if parent else node["code"]),
+            "code":_rc(node["code"]),"name":node["name"],
             "output":(node.get("indicator") or (parent.get("indicator") if parent else None) or ""),
             "resp":(node.get("resp") or (parent.get("resp") if parent else None) or ""),
             "budget":(node.get("budget") if isinstance(node.get("budget"),(int,float)) else ""),
@@ -51,10 +56,10 @@ def build(plan=None):
             "plan":[(v if v is not None else None) for v in (node.get("plan_pct") or [None]*12)],
             "subs":subs,
         })
-    sections=[{"code":s["code"],"name":s["name"],"plan":[(v if v is not None else None) for v in (s.get("plan") or [None]*12)]} for s in d["sections"]]
+    sections=[{"code":_rc(s["code"]),"name":(_rc(s["name"].split(" ")[0])+s["name"][len(s["name"].split(" ")[0]):]),"plan":[(v if v is not None else None) for v in (s.get("plan") or [None]*12)]} for s in d["sections"]]
     subplan_names={}
     for sc,node,parent in rows:
-        code=parent["code"] if parent else node["code"]
+        code=_rc(parent["code"] if parent else node["code"])
         nm=parent["name"] if parent else node["name"]
         subplan_names.setdefault(code,nm)
     return M,acts,sections,subplan_names
