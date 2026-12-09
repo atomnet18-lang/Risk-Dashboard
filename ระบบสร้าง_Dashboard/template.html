@@ -385,7 +385,7 @@ const EMBED_MONTHLY = /*__EMBED_MONTHLY__*/;
 const MONTHS = RAW.months, YEAR_BE = RAW.year_be;
 const ACTIVITIES = RAW.activities;
 const SECTIONS = RAW.sections;
-const SECNAME={}; SECTIONS.forEach(s=>SECNAME[s.code]='แผนหลักที่ '+s.code.replace('.',''));
+const SECNAME={}; SECTIONS.forEach(s=>SECNAME[s.code]=s.name);
 const SUBPLAN=RAW.subplans||{};
 document.getElementById('yrTxt').textContent=RAW.year;
 document.getElementById('actCount').textContent=ACTIVITIES.length;
@@ -478,6 +478,7 @@ function renderPlanBoxes(){
     d.className='planbox'+(active?' active':'')+(dim?' dim':'');
     d.style.setProperty('--accent',colr);
     d.innerHTML=`<div class="pbtag">แผนหลักที่ ${sec.code.replace('.','')}</div>
+      <div class="pbname">${sec.name.replace(/^\s*\d+\.\s*/,'')}</div>
       <div class="pbnum"><b>${fmt(v)}</b><small>%</small><small>/ เป้า ${fmt(t)}%</small><span class="chip ${cls}">${txt}</span></div>
       <div class="track"><div class="fill" style="width:${Math.min(v||0,100)}%;background:${colr}"></div><div class="tmark" style="left:${Math.min(t||0,100)}%"></div></div>
       <div class="pbmeta"><span>${acts.length} กิจกรรม</span><span>${active?'● กำลังดูแผนนี้':'คลิกเพื่อดูเฉพาะแผนนี้'}</span></div>`;

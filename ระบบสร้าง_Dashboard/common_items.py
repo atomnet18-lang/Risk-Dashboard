@@ -62,6 +62,7 @@ def build(plan=None):
         code=_rc(parent["code"] if parent else node["code"])
         nm=parent["name"] if parent else node["name"]
         subplan_names.setdefault(code,nm)
+    for _s in sections: _s['name']=_s['name'].replace(' และการบริหารความต่อเนื่องทางธุรกิจ','')
     return M,acts,sections,subplan_names
 
 def leaves(acts):
