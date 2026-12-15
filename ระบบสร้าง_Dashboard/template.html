@@ -205,6 +205,7 @@ table.acts th:first-child{border-radius:14px 0 0 0;text-align:left}
 table.acts th:last-child{border-radius:0 14px 0 0}
 table.acts td{padding:11px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle;text-align:center;color:var(--text)}
 table.acts td.name{text-align:left;font-weight:500;max-width:430px}
+tr.subrow td{background:var(--panel-d);font-weight:600;color:var(--text);text-align:left;font-size:.84rem;padding:9px 14px 9px 22px;border-left:3px solid var(--accent)}
 tr.secrow{cursor:pointer}
 tr.secrow td{background:var(--card);font-weight:700;color:var(--on-glass);text-align:left;font-size:.9rem;letter-spacing:.2px;border-left:3px solid var(--accent)}
 tr.secrow:hover td{background:var(--panel-f)}
@@ -561,8 +562,13 @@ function renderTable(){
     sr.innerHTML=`<td colspan="7"><span class="seccaret">▶</span>${SECNAME[sec.code]}
       <span class="seccount">${items.length} กิจกรรม</span>
       <span class="seckpi">เป้าหมาย ${fmt(t)}% · ผลงาน <b>${v==null?'–':fmt(v)+'%'}</b></span></td>`;
-    const childRows=[];
+    const childRows=[]; let curSub=null;
     items.forEach(a=>{
+      if(a.subplan!==curSub){curSub=a.subplan;
+        const g=items.filter(x=>x.subplan===curSub), gt=wAvg(g,curM,false), gv=wAvg(g,curM,true);
+        const hr=document.createElement('tr');hr.className='subrow';hr.style.display=expanded?'':'none';
+        hr.innerHTML=`<td colspan="7"><b>${curSub}</b> ${SUBPLAN[curSub]||''}<span class="seckpi">เป้าหมาย ${fmt(gt)}% · ผลงาน <b>${gv==null?'–':fmt(gv)+'%'}</b></span></td>`;
+        childRows.push({main:hr,sub:null});}
       const tp=planAt(a,curM),va=actAct(a,curM),s=status(a,curM),pct=va??0;const nsub=(a.subs&&a.subs.length)?a.subs.length:0;
       const tr=document.createElement('tr');tr.className='main';tr.style.display=expanded?'':'none';
       tr.innerHTML=`
@@ -582,10 +588,10 @@ function renderTable(){
       if(willExpand)openSecs.add(sec.code);else openSecs.delete(sec.code);
       sr.classList.toggle('open',willExpand);
       childRows.forEach(({main,sub})=>{main.style.display=willExpand?'':'none';
-        if(!willExpand){sub.style.display='none';main.classList.remove('open');}});
+        if(!willExpand&&sub){sub.style.display='none';main.classList.remove('open');}});
     });
     tb.appendChild(sr);
-    childRows.forEach(({main,sub})=>{tb.appendChild(main);tb.appendChild(sub);});
+    childRows.forEach(({main,sub})=>{tb.appendChild(main);if(sub)tb.appendChild(sub);});
   });
 }
 function setAllSecs(open){
