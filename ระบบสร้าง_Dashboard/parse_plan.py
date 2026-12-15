@@ -87,7 +87,7 @@ while r <= maxrow:
     msB = re_subB.match(b)
     if (msA or msB) and sec is not None:
         code = (msA.group(1) if msA else msB.group(1))
-        name = re.sub(r"^\s*\d+\.\d+\s+","",b) if msB else norm(obj) or norm(e) or code
+        name = re.sub(r"^\s*\d+\.\d+\s+","",b) if msB else (b or norm(obj) or norm(e) or code)
         pr = monthly(r) if is_pct_row(r) else (monthly(r+1) if is_pct_row(r+1) else None)
         sub = {"type":"subplan","id":"P_"+code,"code":code,"name":name,
                "resp":norm(t) or None,"budget":(u if isinstance(u,(int,float)) else None),
